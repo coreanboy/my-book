@@ -6,7 +6,9 @@
 
 ## 시작하기
 
-1. Releases에서 `my-book.html`을 내려받습니다.
+바로 써 보려면 https://coreanboy.github.io/my-book/ 를 엽니다. 파일로 쓰려면 다음과 같이 합니다.
+
+1. [Releases](https://github.com/coreanboy/my-book/releases)에서 `my-book.html`을 내려받습니다.
 2. Chrome이나 Edge로 엽니다. 파일은 옮기지 말고 한 자리에 두세요.
 3. "예시 책 둘러보기"를 누르면 그림과 음악이 있는 짧은 책을 읽어 볼 수 있습니다.
 
@@ -28,7 +30,7 @@
 
 ## 아이폰에서 쓰기
 
-1. Safari에서 이 저장소의 GitHub Pages 주소를 엽니다.
+1. Safari에서 https://coreanboy.github.io/my-book/ 를 엽니다.
 2. 공유 단추를 누르고 "홈 화면에 추가"를 고릅니다. 한 번 열면 인터넷 없이도 열립니다.
 
 좁은 화면에서는 원고, 차례, 글, 그림, 음악이 아래 단추로 나뉘어 서로 겹치지 않습니다. 책은 기기마다 따로 저장됩니다. 다른 기기로 옮기려면 "책" 메뉴에서 파일로 저장한 뒤 그 기기의 "파일에서 열기"로 여세요.
