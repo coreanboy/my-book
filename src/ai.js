@@ -17,8 +17,16 @@ async function request(opt, body) {
   for (const model of list) try { return await send({ ...opt, model }, body); } catch (e) { last ??= e; if (!e.next) throw e; }
   throw last;
 }
-export async function testKey(key) { await request({ key, model: MODELS[0][0] }, { contents: [{ role: 'user', parts: [{ text: '"네"라고만 답하세요.' }] }] }); }
-const again = t => Object.assign(new Error(t), { next: true });
+// 연결되면 빈 글을, 키는 맞지만 지금 쓸 수 없으면 그 까닭을 돌려줍니다. 키가 틀렸으면 오류를 냅니다.
+export async function testKey(key) { try { await request({ key, model: MODELS[0][0] }, { contents: [{ role: 'user', parts: [{ text: '"네"라고만 답하세요.' }] }] }); return ''; } catch (e) { if (e.keyOk) return e.message; throw e; } }
+const again = (t, more) => Object.assign(new Error(t), { next: true, ...more });
+// Google이 키를 거절한 까닭. PC에서 되는 키가 다른 기기에서 막히는 경우를 가려냅니다.
+const BLOCKED = {
+  API_KEY_IP_ADDRESS_BLOCKED: '이 키는 정해 둔 인터넷 주소(IP)에서만 쓸 수 있습니다. Google에서 키의 IP 제한을 풀거나 제한 없는 새 키를 만드세요.',
+  API_KEY_HTTP_REFERRER_BLOCKED: '이 키는 정해 둔 웹사이트에서만 쓸 수 있습니다. Google에서 키의 웹사이트 제한을 풀거나 이 앱의 주소를 더하세요.',
+  API_KEY_SERVICE_BLOCKED: '이 키는 Gemini API를 쓸 수 없게 제한되어 있습니다. Google AI Studio에서 새 키를 만드세요.',
+  SERVICE_DISABLED: '이 키의 프로젝트에 Gemini API가 켜져 있지 않습니다. Google AI Studio에서 새 키를 만드세요.',
+};
 async function send({ key, model, signal }, body) {
   let res;
   try {
@@ -28,16 +36,17 @@ async function send({ key, model, signal }, body) {
     });
   } catch (e) {
     if (e.name === 'AbortError') throw e;
-    throw new Error('AI 서비스에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.');
+    throw new Error(navigator.onLine === false ? '인터넷에 연결되어 있지 않습니다. 연결한 뒤 다시 시도하세요.' : 'Google AI 서비스에 닿지 못했습니다. 키의 문제는 아닙니다. 광고 차단 앱이나 VPN을 잠시 끄거나, Wi-Fi와 데이터를 바꿔 다시 시도하세요.');
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const m = data.error?.message || '';
     if (/location is not supported/i.test(m)) throw new Error('지금 계신 지역에서는 이 AI를 쓸 수 없습니다.');
+    const why = BLOCKED[data.error?.details?.find(d => d.reason)?.reason]; if (why) throw new Error(why);
     if (/api key|auth key/i.test(m) || res.status === 401 || res.status === 403) throw new Error(`AI 키가 맞지 않거나 권한이 없습니다. 설정에서 키를 확인하세요.${m ? ` (Google의 답: ${m.slice(0, 160)})` : ''}`);
-    if (res.status === 429) throw again('사용 한도를 넘었습니다. 잠시 뒤에 다시 시도하거나 설정에서 다른 모델을 고르세요.');
+    if (res.status === 429) throw again('사용 한도를 넘었습니다. 잠시 뒤에 다시 시도하거나 설정에서 다른 모델을 고르세요.', { keyOk: true });
     if (res.status === 404) throw again('이 모델을 쓸 수 없습니다. 설정에서 다른 모델을 고르세요.');
-    if (res.status >= 500) throw again('AI 서비스가 지금 혼잡합니다. 잠시 뒤에 다시 시도하세요.');
+    if (res.status >= 500) throw again('AI 서비스가 지금 혼잡합니다. 잠시 뒤에 다시 시도하세요.', { keyOk: true });
     throw new Error(`AI 요청이 거절되었습니다. ${m}`);
   }
   return data.candidates?.[0];

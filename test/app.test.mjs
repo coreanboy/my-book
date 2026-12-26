@@ -43,7 +43,7 @@ await step('쪽이 넘치면 다음 페이지로 넘어가고 커서가 따라�
   assert.match(await p.locator('#editor .ProseMirror .page').last().innerText(), /25번째.*끝!/s);
   for (const h of await p.locator('#editor .ProseMirror .page').evaluateAll(x => x.map(e => e.offsetHeight))) assert.ok(h <= 919, 'height ' + h);
 });
-await step('키가 없으면 설정을 열어 안내한다', async () => { await p.locator('#editor .ProseMirror p').first().click(); await p.click('#quick >> text=오류 고치기'); await p.fill('dialog input[type=password]', 'k'); await shot('02-설정'); await p.click('dialog >> text=닫기'); });
+await step('키가 없으면 설정을 열어 안내한다', async () => { await p.locator('#editor .ProseMirror p').first().click(); await p.click('#quick >> text=오류 고치기'); await p.fill('dialog input.key', 'k'); await shot('02-설정'); await p.click('dialog >> text=닫기'); });
 await step('오류 고치기는 바뀐 낱말만 고치고 서식을 지킨다', async () => {
   await p.locator('#editor .ProseMirror p').first().click(); await p.waitForTimeout(400); await p.keyboard.press('Home'); await p.waitForTimeout(150); await p.keyboard.press('Shift+ArrowRight'); await p.keyboard.press('Shift+ArrowRight'); await p.keyboard.press('Control+b'); await p.keyboard.press('ArrowRight');
   await p.click('#quick >> text=오류 고치기'); await p.waitForSelector('.job ins'); await shot('03-오류고치기');

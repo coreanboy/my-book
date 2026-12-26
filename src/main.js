@@ -7,6 +7,7 @@ import './reader.css';
 import { diffArrays } from 'diff';
 import { allBooks, getBook, putBook, removeBook, getAssets, putAssets, sweep, getVersions, allVersions, putVersion } from './store.js';
 import { measure } from './manuscript.js';
+import { cleanKey, keyProblem, keyQr, readKeyPhoto } from './key.js';
 import { MODELS, IMAGE_MODELS, editBlocks, writeNew, testKey } from './ai.js';
 import { makeEditor, emptyDoc, appendPage, targetBlocks, pageStart, textAt, focusStart, TextSelection, hooks, toPx, toPt } from './editor.js';
 import { paint, cleanStrokes, GENRES } from './sketch.js';
@@ -623,18 +624,29 @@ const toastBox = $('#toast'); // 대화 상자가 열려 있으면 그 안에 �
 dlg.onclose = () => { document.body.append(toastBox); dlg.replaceChildren(); };
 const show = (title, ...kids) => { dlg.replaceChildren(el('header', {}, el('h2', { textContent: title }), el('button', { textContent: '닫기', onclick: () => dlg.close() })), ...kids, toastBox); if (!dlg.open) dlg.showModal(); dlg.querySelector('[data-focus], button.main')?.focus(); };
 
-const keyInput = () => el('input', { type: 'password', value: cfg.key, autocomplete: 'off', placeholder: 'Gemini API 키', ariaLabel: 'Gemini API 키', oninput: e => setCfg({ key: e.target.value.replace(/[^\x21-\x7e]|["']/g, '') }) });
+// 비밀번호 칸으로 만들면 아이폰이 저장된 암호를 대신 채우므로, 보통 칸을 가려서 씁니다.
+const keyInput = () => el('input', { className: 'key', type: 'text', value: cfg.key, autocomplete: 'off', autocapitalize: 'off', spellcheck: false, placeholder: 'Gemini API 키', ariaLabel: 'Gemini API 키', oninput: e => setCfg({ key: cleanKey(e.target.value) }) });
 function keyCheck(input, then) {
-  const say = el('span', { role: 'status', className: 'keysay' }), b = el('button', { className: then ? 'main' : '', textContent: then ? '연결하고 계속하기' : '연결 확인', onclick: async () => {
-    if (!cfg.key) { say.textContent = '키를 먼저 붙여 넣으세요.'; return input.focus(); } b.disabled = true; say.textContent = '확인하고 있습니다';
-    try { await testKey(cfg.key); say.textContent = '연결되었습니다. AI를 쓸 수 있습니다.'; if (then) { dlg.close(); toast('AI에 연결되었습니다.'); then(); } } catch (e) { say.textContent = e.message; } b.disabled = false; } });
-  return [b, say];
+  const say = el('p', { role: 'status', className: 'keysay' }), b = el('button', { className: then ? 'main' : '', textContent: then ? '연결하고 계속하기' : '연결 확인', onclick: async () => {
+    const odd = keyProblem(cfg.key); if (!cfg.key || /[^\x21-\x7e]|\.{2}|\*/.test(cfg.key)) { say.textContent = odd; return input.focus(); } input.value = cfg.key; b.disabled = true; say.textContent = '확인하고 있습니다';
+    try { const wait = await testKey(cfg.key); say.textContent = wait ? `키는 맞습니다. ${wait}` : '연결되었습니다. AI를 쓸 수 있습니다.'; if (then && !wait) { dlg.close(); toast('AI에 연결되었습니다.'); then(); } } catch (e) { say.textContent = `${e.message}${odd && /키가 맞지/.test(e.message) ? ` ${odd}` : ''}`; } b.disabled = false; } });
+  const eye = el('button', { textContent: '키 보기', onclick: () => { eye.textContent = input.classList.toggle('seen') ? '키 가리기' : '키 보기'; } });
+  const take = k => { input.value = k; setCfg({ key: cleanKey(k) }); b.click(); };
+  const photo = el('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async () => { const f = photo.files[0]; photo.value = ''; if (!f) return; say.textContent = 'QR을 읽고 있습니다'; try { take(await readKeyPhoto(f)); } catch (e) { say.textContent = e.message; } } }); photo.setAttribute('capture', 'environment');
+  const move = phone() ? el('button', { textContent: 'PC 화면의 QR 찍기', onclick: () => photo.click() }) : el('button', { textContent: '아이폰으로 키 옮기기', onclick: () => { const odd = keyProblem(cfg.key); if (odd) say.textContent = odd; else sendKey(); } });
+  return [b, eye, move, photo, say];
+}
+function sendKey() {
+  const box = el('div', { className: 'keyqr', role: 'img', ariaLabel: 'AI 키를 담은 QR 코드' }); box.innerHTML = keyQr(cfg.key);
+  show('아이폰으로 키 옮기기', el('ol', { className: 'steps' }, el('li', { textContent: '아이폰의 My Book에서 ‘설정’을 엽니다.' }), el('li', { textContent: 'AI의 ‘PC 화면의 QR 찍기’를 누릅니다.' }), el('li', { textContent: '아래 QR을 찍고 ‘사진 사용’을 누릅니다.' })), box,
+    el('p', { className: 'warn', textContent: '이 QR에는 키가 그대로 들어 있습니다. 다른 사람에게 보여 주거나 화면을 찍어 올리지 마세요. 키 하나를 여러 기기에서 함께 쓸 수 있고, 사용 한도도 함께 줄어듭니다.' }));
 }
 // 키가 없을 때: 무엇을 해야 하는지 보여 주고, 연결되면 하려던 일을 이어서 합니다.
 function needKey(then) {
   const key = keyInput(); key.dataset.focus = '';
   show('AI 연결하기', el('p', { textContent: 'AI가 글을 읽고 쓰려면 Google의 무료 AI 키가 한 번 필요합니다. 지금 쓴 글은 그대로 있습니다.' }),
     el('ol', { className: 'steps' }, el('li', {}, el('a', { href: 'https://aistudio.google.com/apikey', target: '_blank', rel: 'noopener', textContent: 'Google AI Studio' }), '를 열고 Google 계정으로 로그인합니다.'), el('li', { textContent: '‘API 키 만들기(Create API key)’를 누르고 만들어진 키를 복사합니다.' }), el('li', { textContent: '아래에 붙여 넣고 ‘연결하고 계속하기’를 누릅니다.' })),
+    phone() ? el('p', { textContent: 'PC에서 이미 연결했다면 PC의 ‘설정’에서 ‘아이폰으로 키 옮기기’를 누르고, 여기서 그 QR을 찍으세요.' }) : '',
     key, el('div', { className: 'row' }, ...keyCheck(key, then || (() => {}))), el('p', { className: 'warn', textContent: '키는 이 브라우저에만 저장됩니다. 무료 등급으로 보낸 원고는 Google의 제품 개선에 쓰일 수 있습니다. 그림과 음악은 키 없이도 앱 안에서 만들 수 있습니다.' }));
 }
 function settings(focus) {
@@ -654,8 +666,8 @@ function settings(focus) {
       el('label', {}, el('input', { type: 'checkbox', checked: cfg.flow, onchange: e => { setCfg({ flow: e.target.checked }); settle(true); } }), '한 쪽이 차면 다음 쪽으로 넘기기'),
       ...[['smart', '곧은 따옴표를 둥근 따옴표로 바꾸기'], ['spell', '브라우저 맞춤법 밑줄 보이기']].map(([k, t]) => el('label', {}, el('input', { type: 'checkbox', checked: cfg[k], onchange: e => { setCfg({ [k]: e.target.checked }); openChapter(chapter); } }), t))),
     el('h3', { textContent: 'AI' }),
-    el('p', {}, '키는 ', el('a', { href: 'https://aistudio.google.com/apikey', target: '_blank', rel: 'noopener', textContent: 'Google AI Studio' }), '에서 만들어 붙여 넣으세요. 키는 이 브라우저에만 저장됩니다.'),
-    el('div', { className: 'row' }, el('label', {}, 'AI 키 ', key), ...keyCheck(key)),
+    el('p', {}, '키는 ', el('a', { href: 'https://aistudio.google.com/apikey', target: '_blank', rel: 'noopener', textContent: 'Google AI Studio' }), '에서 만들어 붙여 넣으세요. 키는 이 기기의 이 브라우저에만 저장되므로, 기기마다 한 번씩 연결해야 합니다.'),
+    key, el('div', { className: 'row' }, ...keyCheck(key)),
     el('div', { className: 'fields' }, pick('글', 'model', MODELS), pick('정밀 그림', 'imageModel', IMAGE_MODELS)),
     el('p', { className: 'warn', textContent: '무료 등급으로 쓰면 보낸 원고가 Google의 제품 개선에 쓰일 수 있습니다. 공개 전 원고라면 유료 등급을 쓰세요.' }));
   if (focus === 'key') key.focus();

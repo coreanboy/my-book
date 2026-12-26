@@ -8,6 +8,7 @@
 | [jsdiff](https://github.com/kpdecker/jsdiff) | 바뀐 낱말 비교 | BSD-3-Clause |
 | [fflate](https://github.com/101arrowz/fflate) | 전자책 묶기 | MIT |
 | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | QR 코드 | MIT |
+| [jsQR](https://github.com/cozmo/jsQR) | QR 코드 읽기 | Apache-2.0 |
 | [@breezystack/lamejs](https://www.npmjs.com/package/@breezystack/lamejs) | MP3 만들기 | LGPL-3.0 |
 | [고운바탕, 고운돋움](https://github.com/yangheeryu) | 글꼴 | SIL OFL 1.1 |
 
