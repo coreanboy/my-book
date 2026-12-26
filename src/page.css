@@ -1,0 +1,41 @@
+/* 편집 화면, 읽기 화면, PDF가 함께 쓰는 쪽 모양. 신국판(152×225mm)을 620×918px로 다룹니다. */
+.page{width:620px;min-height:918px;padding:68px 70px 78px;position:relative;box-sizing:border-box;background:var(--paper);color:var(--ink);font:var(--size,17px)/var(--leading,1.9) var(--font);word-break:var(--break,normal);line-break:strict;overflow-wrap:anywhere;white-space:pre-wrap;tab-size:2em;text-align:left}
+.page:not(.matter)>div:not(.chip){display:flow-root;min-height:772px}
+.page p{margin:0;text-indent:1em;text-align:justify}
+.page :is(p[style*="center"],p[style*="right"],p[data-noin],p[data-cont],blockquote p,li p,td p,th p){text-indent:0}
+.page h1{font:700 25px/1.4 "Gowun Batang",serif;margin:0;min-height:104px;padding-bottom:60px;box-sizing:border-box;text-align:center;white-space:pre-wrap}
+.page h2{font-size:1.45em;line-height:1.5;margin:0 0 1em}.page h3{font-size:1.15em;margin:1.4em 0 .6em}.page>div>:is(h2,h3):first-child{margin-top:0}
+.page blockquote{margin:1em 0;padding:0 1.6em;font-size:.95em}.page blockquote[data-cont]{margin-top:0}
+.page :is(ul,ol){margin:.4em 0;padding-left:1.7em}.page :is(ul,ol)[data-cont]{margin-top:0}
+.page table{border-collapse:collapse;width:100%;table-layout:fixed;margin:.8em 0;font-size:.92em;line-height:1.6}.page table[data-cont]{margin-top:0}
+.page :is(td,th){border:1px solid color-mix(in srgb,var(--ink) 45%,transparent);padding:.3em .55em;vertical-align:top;position:relative}.page th{background:color-mix(in srgb,var(--ink) 7%,transparent);font-weight:700}
+.page hr{border:0;text-align:center;margin:1.4em 0}.page hr::before{content:"＊"}
+.page :is(sub,sup){line-height:0}
+/* 다음 쪽으로 이어지는 문단은 마지막 줄까지 양쪽에 맞춥니다. */
+.page:has(+.page>div>p[data-cont]:first-child)>div>p:last-child:not([style*="text-align"]),.page.cut>div>p:last-child:not([style*="text-align"]){text-align-last:justify}
+.sketch{margin:.5em 0;position:relative}
+.sketch canvas,.sketch img{display:block;width:100%;height:auto;aspect-ratio:10/7}
+.sketch[data-size=small]{width:44%}.sketch[data-size=medium]{width:66%}.sketch[data-size=large]{width:100%}
+.sketch[data-align=left]{float:left;margin-right:1.1em}.sketch[data-align=right]{float:right;margin-left:1.1em}.sketch[data-align=center],.sketch[data-size=large]{float:none;margin-inline:auto}
+.sketch figcaption{font-size:.8em;text-align:center;line-height:1.5;opacity:.85}
+.no{position:absolute;bottom:28px;left:0;right:0;text-align:center;font:normal 13px/1.5 "Gowun Dodum",sans-serif;opacity:.65}
+/* 표지, 차례, 마지막 장 */
+.page.matter{white-space:normal;word-break:keep-all;height:918px;overflow:hidden}
+.page.cover{padding:0;background:var(--c-bg);color:var(--c-fg);font-family:"Gowun Batang",serif;line-height:1.4}
+.page.matter p{text-indent:0;text-align:inherit}.toc a{color:inherit;text-decoration:none}
+.cover *{margin:0}.cover .t{font-weight:700;font-size:var(--c-size);line-height:1.3;white-space:pre-line}.cover .s{font-size:20px;line-height:1.6;white-space:pre-line}.cover .a{font-size:22px}.cover .p{font-size:15px}
+.cover .pic{display:block;object-fit:cover;object-position:center}
+.cover>.in{position:absolute;inset:0;padding:78px 64px 60px;display:flex;flex-direction:column}
+.cover .s{margin-top:18px}.cover .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;gap:20px}
+.cover.top .pic{width:calc(100% + 128px);margin:46px -64px 0;height:400px}
+.cover.middle .in{align-items:center;text-align:center;justify-content:center}.cover.middle .pic{width:360px;height:252px;margin-bottom:54px}.cover.middle .foot{position:absolute;bottom:60px;left:64px;right:64px;flex-direction:column;align-items:center;gap:6px}
+.cover.full .pic{position:absolute;inset:0;width:100%;height:100%}.cover.full .in{background:linear-gradient(to top,var(--c-bg) 24%,transparent 72%);justify-content:flex-end}.cover.full .foot{margin-top:34px}
+.cover.band .pic{position:absolute;top:0;left:0;width:100%;height:560px}.cover.band .in{top:560px;padding:40px 64px 44px;background:var(--c-bg)}
+.cover.tate .in{flex-direction:row-reverse;justify-content:flex-start;gap:26px;padding:84px 70px 60px}.cover.tate :is(.t,.s,.a){writing-mode:vertical-rl;margin:0}.cover.tate .t{letter-spacing:.06em;max-height:620px}.cover.tate .s{margin-top:8px;max-height:560px}.cover.tate .foot{position:absolute;left:64px;bottom:60px;margin:0;flex-direction:column}.cover.tate .pic{position:absolute;left:56px;bottom:180px;width:330px;height:231px}
+.cover.grid .squares{display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:61px;border:2px solid #c4574e;background:#fcfdfc;color:#1c2422}.cover.grid .squares i{font-style:normal;font-weight:700;font-size:38px;line-height:1;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #c4574e88}.cover.grid .pic{width:100%;height:270px;margin-top:34px}
+.toc h2,.last h2{font:700 25px/1.4 "Gowun Batang",serif;text-align:center;margin:0 0 52px}.toc ol{list-style:none;margin:0;padding:0}.toc li{display:flex;align-items:baseline;gap:10px;font-size:17px;line-height:1.5;padding:6px 0}.toc li.sub{padding:2px 0 2px 26px;font-size:15px}.toc li>*{color:inherit;text-decoration:none}.toc li b{font-weight:400;max-width:84%}.toc li u{flex:1;text-decoration:none;border-bottom:1.5px dotted currentColor;opacity:.5;transform:translateY(-4px)}.toc.plain u{border:0}.toc.big li:not(.sub) b{font-weight:700;font-size:19px}
+.last>div{display:flex!important;flex-direction:column}.last .txt{white-space:pre-wrap;line-height:1.9;text-align:justify}.last .pic{width:260px;margin:0 auto 34px;display:block}.last .colo{margin-top:auto;border-top:1px solid;padding-top:18px;font-size:14px;line-height:1.8}.last .colo strong{display:block;font-size:17px;margin-bottom:8px}.last .colo dl{display:grid;grid-template-columns:72px 1fr;margin:0}.last .colo dd{margin:0}.last .colo p{text-indent:0;margin-top:10px;text-align:left}
+.page:not(.matter)>h1+div:not(.chip){min-height:0}
+.page p:empty::before{content:"\200b"}
+.page.matter:not(.cover)>div{height:772px}
+.cover .pic{background:#fcfcfa}

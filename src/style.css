@@ -1,0 +1,233 @@
+*{box-sizing:border-box}
+:root{--panel:color-mix(in srgb,var(--desk) 72%,var(--lift));--line:color-mix(in srgb,var(--ui-ink) 22%,transparent);--hover:color-mix(in srgb,var(--ui-ink) 10%,transparent)}
+html,body{height:100%;margin:0}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--desk);color:var(--ui-ink);font:15px/1.6 "Gowun Dodum","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:4px;padding:.25rem .7rem}
+button:hover{background:var(--hover)}
+button.main{background:var(--accent);color:var(--on-accent);border-color:transparent}
+input,select,textarea{background:color-mix(in srgb,var(--desk) 30%,var(--lift) 70%);border:1px solid var(--line);border-radius:4px;padding:.3rem .5rem;min-width:0}
+:root[style*="dark"] :is(input,select,textarea){background:color-mix(in srgb,var(--desk) 80%,#000)}
+:focus-visible{outline:2px solid var(--ui-ink);outline-offset:1px}
+textarea{width:100%;resize:vertical;display:block}
+h2,h3,p{margin:0}
+[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:.4rem}
+
+#app{height:100dvh;display:flex;flex-direction:column}
+#app[data-tools=bottom]{flex-direction:column-reverse}
+#app[data-tools=left]{flex-direction:row}
+#app[data-tools=right]{flex-direction:row-reverse}
+#body{flex:1;min-height:0;min-width:0;display:flex}
+#app[data-side=right] #body{flex-direction:row-reverse}
+
+#tools{display:flex;align-items:center;gap:.35rem .65rem;padding:.4rem .7rem;background:var(--panel);flex:none;flex-wrap:wrap}
+#tools .group{display:flex;gap:.1rem}
+#tools button{border-color:transparent;padding:.2rem .48rem;min-width:2rem;white-space:nowrap}
+#tools button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+#tools .b{font-family:"Gowun Batang",serif;font-weight:700}
+#tools .i{font-style:italic}
+#tools .u{text-decoration:underline;text-underline-offset:3px}
+#grip{width:22px;height:22px;cursor:grab;touch-action:none;flex:none;background:radial-gradient(circle,var(--ui-ink) 1.4px,transparent 1.8px) 0 0/7px 7px;opacity:.55}
+:is([data-tools=left],[data-tools=right])>#tools{flex-direction:column;align-items:stretch;flex-wrap:nowrap;overflow-y:auto;gap:.5rem;padding:.5rem .4rem;width:132px}
+:is([data-tools=left],[data-tools=right])>#tools .group{flex-wrap:wrap}:is([data-tools=left],[data-tools=right])>#tools select{flex:1 1 100%;width:100%}
+:is([data-tools=left],[data-tools=right])>#tools button{padding:.08rem .3rem;font-size:.9rem;min-width:1.75rem}
+#app[data-moving]::after{content:"";position:fixed;z-index:9;background:var(--accent);opacity:.55;pointer-events:none}
+#app[data-moving=top]::after{inset:0 0 auto;height:46px}
+#app[data-moving=bottom]::after{inset:auto 0 0;height:46px}
+#app[data-moving=left]::after{inset:0 auto 0 0;width:84px}
+#app[data-moving=right]::after{inset:0 0 0 auto;width:84px}
+
+#toc{width:244px;flex:none;padding:1.4rem 1.1rem 1.1rem;display:flex;flex-direction:column;overflow-y:auto}
+[data-toc=off] #toc,[data-ai=off] #ai{display:none}
+#bookTitle{resize:none;flex:none;min-height:1.95rem;overflow:hidden;field-sizing:content;font:700 1.3rem/1.4 "Gowun Batang",serif;background:none!important;border:0;border-bottom:1px solid transparent;border-radius:0;padding:0;width:100%}
+#bookTitle:hover{border-bottom-color:var(--line)}
+#saved{font-size:.8rem;opacity:.8;margin:.2rem 0 1.2rem}
+#chapters{list-style:none;margin:0;padding:0;counter-reset:c}
+#chapters li{display:flex;align-items:baseline;border-radius:4px;counter-increment:c}
+#chapters li::before{content:counter(c);width:1.6rem;text-align:right;flex:none;opacity:.65;font-variant-numeric:tabular-nums}
+#chapters li.on{background:var(--panel)}
+#chapters .go{flex:1;text-align:left;border:0;padding:.35rem .55rem;min-width:0}
+#chapters .on .go{font-weight:700}
+#chapters .del{border:0;font-size:.8rem;opacity:0;padding:.2rem .5rem}
+#chapters li:hover .del,#chapters .del:focus-visible{opacity:.85}
+#addChapter{align-self:flex-start;margin:.6rem 0 2rem 1.6rem}
+#sheet{margin-top:auto;font-size:.88rem}
+#grid{width:100%;display:block;margin-bottom:.6rem}
+#goalRow{display:flex;align-items:center;gap:.4rem;margin-top:.5rem}
+#goal{width:5rem;padding:.1rem .4rem}
+#goalBar{height:6px;background:var(--hover);margin-top:.6rem}
+#goalBar i{display:block;height:100%;background:var(--accent)}
+
+dialog .note{flex:1;font-size:.88rem}
+#stage{flex:1;min-width:0;display:flex;flex-direction:column}
+#desk{flex:1;min-height:0;overflow:auto;padding:1.4rem 0 3rem;display:flex;flex-direction:column;align-items:center}
+#desk>*{flex:none}
+#paper,#matter{width:620px;position:relative}
+#matter{display:grid;gap:22px}
+#chapterTitle{position:absolute;top:68px;left:70px;width:480px;z-index:4;color:var(--ink);background:none!important;border:0;border-radius:0;padding:0;margin:0;font:700 25px/1.4 "Gowun Batang",serif;text-align:center;resize:none;overflow:hidden;field-sizing:content;overflow-wrap:anywhere;min-height:35px}
+#chapterTitle::placeholder,#bookTitle::placeholder{color:inherit;opacity:.6}
+#addPage{margin-top:.4rem}
+.ProseMirror{outline:0;counter-reset:p var(--first,0)}
+#editor .page{margin-bottom:22px;box-shadow:0 1px 0 color-mix(in srgb,var(--ui-ink) 25%,transparent);counter-increment:p}
+#editor .page:first-child{padding-top:calc(68px + var(--title-h,104px))}#editor .page:first-child>div:not(.chip){min-height:calc(772px - var(--title-h,104px))}
+#editor .page::after{content:counter(p);position:absolute;bottom:28px;left:0;right:0;text-align:center;font:normal 13px/1.5 "Gowun Dodum",sans-serif;opacity:.65}
+.measure{position:fixed;left:-9999px;top:0;width:620px;visibility:hidden;pointer-events:none}
+.measure .sketch::before{content:"";display:block;aspect-ratio:10/7}
+.ProseMirror ::selection{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+.ProseMirror .memo{background:color-mix(in srgb,#e9b949 34%,transparent);border-bottom:2px solid #d79d1c}
+.ProseMirror .selectedCell{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+#status{display:flex;align-items:center;gap:1.2rem;padding:.25rem .9rem;font-size:.84rem;background:var(--panel);flex:none;white-space:nowrap}
+#status label{margin-left:auto;display:flex;align-items:center;gap:.5rem}#status input{width:120px}#status button{border:0;padding:.05rem .3rem;min-width:3.2rem}
+
+#ai{width:300px;flex:none;padding:1.4rem 1.1rem;overflow-y:auto;display:flex;flex-direction:column;gap:.9rem}
+#ai h2{font:700 1.15rem/1.4 "Gowun Batang",serif}
+#target{font-size:.88rem;margin-top:-.6rem}
+#quick{display:flex;flex-direction:row!important;flex-wrap:wrap;gap:.4rem!important}
+#ask .row{margin-top:.4rem}
+summary{cursor:pointer;margin-bottom:.4rem}
+.job{border-top:1px solid var(--line);padding:.9rem 0}
+.job h3{font-size:1rem;margin-bottom:.5rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.job>p{margin-bottom:.6rem}
+.draft{background:var(--paper);color:var(--ink);padding:.8rem .9rem;margin:.6rem 0;font:.95rem/1.75 "Gowun Batang",serif;--line:color-mix(in srgb,var(--ink) 25%,transparent);--hover:color-mix(in srgb,var(--ink) 8%,transparent);white-space:pre-wrap}
+.draft>p+p{margin-top:.5rem}
+.draft .row{margin-top:.6rem;font-family:"Gowun Dodum",sans-serif;font-size:.85rem;white-space:normal}
+.stale{font-size:.85rem}
+ins{text-decoration:none;background:color-mix(in srgb,#3f9a74 32%,transparent)}
+del{opacity:.75;background:color-mix(in srgb,#c4574e 24%,transparent)}
+.busy::after{content:"…"}
+
+dialog{border:0;border-radius:6px;padding:1.4rem 1.6rem 1.8rem;width:min(560px,94vw);max-height:88vh;background:var(--panel);color:var(--ui-ink)}
+dialog::backdrop{background:#0005}
+dialog header{display:flex;justify-content:space-between;align-items:center}
+dialog h2{font:700 1.3rem/1.4 "Gowun Batang",serif}
+dialog h3{font-size:1rem;margin:1.3rem 0 .5rem}
+dialog p{margin:.6rem 0;font-size:.92rem}
+dialog a{color:inherit}
+.themes{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;margin-bottom:.8rem}
+.themes button{padding:.8rem .2rem .5rem}
+.fields{display:flex;flex-wrap:wrap;gap:.7rem 1.3rem}
+.fields label{display:flex;align-items:center;gap:.5rem}
+.fields input[type=color]{width:3rem;height:2rem;padding:2px}
+.books{list-style:none;padding:0;margin:1rem 0 0}
+.books li{display:flex;align-items:center;gap:.5rem;border-top:1px solid var(--line);padding:.3rem 0}
+.books .go{flex:1;border:0;text-align:left;display:flex;justify-content:space-between;gap:1rem}
+.books span{font-size:.85rem}
+#toast{position:fixed;left:50%;bottom:4.2rem;transform:translate(-50%,1rem);background:#17211f;color:#f1f4f3;padding:.6rem 1rem;border-radius:4px;opacity:0;visibility:hidden;transition:.18s;max-width:90vw;z-index:20}
+#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#toast button{margin-left:.8rem;border-color:#f1f4f366}
+@media(max-width:1180px){#toc{width:200px;padding-inline:.8rem}#ai{width:250px;padding-inline:.8rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#ai p{font-size:.92rem}
+.pane{display:none;flex-direction:column;gap:.9rem}
+[data-tab=write] #paneWrite,[data-tab=draw] #paneDraw,[data-tab=song] #paneSong{display:flex}
+#target{margin-top:0}
+#tabs{display:flex;border-bottom:1px solid var(--line)}
+#tabs button{flex:1;border:0;border-radius:0;padding:.3rem;font:700 1.05rem/1.5 "Gowun Batang",serif;border-bottom:3px solid transparent;margin-bottom:-1px}
+#tabs [aria-selected=true]{border-bottom-color:var(--accent)}
+.pane>div{display:flex;flex-direction:column;gap:.8rem}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem}
+[aria-pressed=true]:is(.chips button,.seg button,.easel-tools button){background:var(--accent);color:var(--on-accent)}
+.chips .fit:not([aria-pressed=true]){border-color:var(--ui-ink)}
+.stack{display:flex;flex-direction:column;gap:.3rem}
+.line{display:grid;grid-template-columns:5.2rem 1fr;align-items:center}
+input[type=range]{accent-color:var(--accent);padding:0;background:none;border:0;min-width:0;width:100%}
+.seg{display:flex}.seg button{flex:1;border-radius:0}.seg button+button{border-left:0}
+#ai .small,#ai .small p{font-size:.85rem}
+.tips{display:flex;flex-direction:column;gap:.4rem}.tips:empty,.result:empty{display:none!important}
+.tip{text-align:left;display:grid;gap:.1rem}.tip span{font-size:.86rem}
+.job canvas{width:100%;background:#fcfcfa;margin-bottom:.6rem;display:block}
+.job audio{width:100%;margin:.6rem 0}.job>input{width:100%}
+.chip{position:absolute;top:18px;left:0;right:0;text-align:center;font:.82rem/1.5 "Gowun Dodum",sans-serif;user-select:none}
+.chip button{border:0;padding:.15rem .8rem;color:inherit;background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.sketch.sel canvas{outline:2px solid var(--accent)}
+[data-plate=on] .sketch canvas,.easel{background:#fcfcfa}
+.sk-tools{display:none;position:absolute;z-index:3;top:100%;right:0;width:max-content;max-width:min(480px,86vw);flex-wrap:wrap;gap:.3rem;padding:.5rem;background:var(--panel);color:var(--ui-ink);font:.85rem/1.5 "Gowun Dodum",sans-serif;border:1px solid var(--line);text-indent:0;white-space:normal}
+.sketch[data-half=l] .sk-tools{right:auto;left:0}
+.sel .sk-tools,.sketch:focus-within .sk-tools{display:flex}.sk-tools input{flex:1 1 100%}
+.page:has(.sel){overflow:visible;z-index:2}
+.easel{display:block;width:100%;aspect-ratio:10/7;touch-action:none;cursor:crosshair;margin:.7rem auto;border:1px solid var(--line);max-width:calc((88vh - 230px)*10/7)}
+dialog:has(.easel){width:min(900px,96vw)}
+.easel-tools{align-items:center;margin-top:.8rem}.dot{width:1.9rem;height:1.9rem;border-radius:50%;padding:0}.dot[aria-pressed=true]{outline:2px solid var(--ui-ink);outline-offset:2px}
+.exports{list-style:none;padding:0;margin:1.1rem 0 .4rem;display:grid;gap:.8rem}.exports li{display:grid;grid-template-columns:8.6rem 1fr;gap:1rem;align-items:center}.exports span{font-size:.92rem}
+dialog .stack{margin-top:.8rem}
+#printer{color-scheme:light}
+
+.checks{align-items:center;gap:.3rem 1rem;margin-top:.7rem;font-size:.92rem}.checks label{display:flex;gap:.35rem;align-items:center}
+.flow{list-style:none;padding:0;margin:1rem 0;display:grid;gap:1rem}.cells{display:flex;flex-wrap:wrap;gap:.5rem 0;margin-top:.35rem}
+.cells button{width:4.3rem;height:3.6rem;border:0;border-radius:0;padding:.2rem;display:grid;align-content:space-between;background:color-mix(in srgb,var(--mood) 62%,var(--desk));box-shadow:inset -1px 0 var(--panel);font-size:.82rem;border-bottom:4px solid var(--hover)}
+.cells button:hover{background:var(--mood)}.cells .sung{border-bottom-color:var(--accent)}.cells small{font-size:.74rem;line-height:1.2;min-height:1.2em}
+.two input{flex:1 1 9rem}.found{list-style:none;padding:0;margin:.6rem 0 0}.found .go{width:100%;border:0;border-top:1px solid var(--line);border-radius:0;display:flex;justify-content:space-between;gap:1rem;text-align:left;padding:.45rem .3rem}.found small{white-space:nowrap}mark{background:color-mix(in srgb,#e9b949 60%,transparent);color:inherit}
+
+#tools .group{align-items:center}#tools button{display:inline-grid;place-items:center;min-height:1.95rem}#tools select{height:1.95rem;padding:0 .2rem;border-color:var(--line);font-size:.92rem}
+#tools .font{width:7.2rem}#tools .size{width:3.7rem}#tools .lh{width:4.9rem}
+#tools .group+.group:not([hidden]){border-left:1px solid var(--line);padding-left:.55rem}:is([data-tools=left],[data-tools=right])>#tools .group+.group:not([hidden]){border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:.45rem}
+#tools{gap:.3rem .55rem}
+.big{font-size:1.02rem}.small-t{font-size:.85rem}
+:is(#tools,#bubble) :is(.b){font-family:"Gowun Batang",serif;font-weight:700}:is(#tools,#bubble) .i{font-style:italic}:is(#tools,#bubble) .u{text-decoration:underline;text-underline-offset:3px}:is(#tools,#bubble) .s{text-decoration:line-through}
+.dye{box-shadow:inset 0 -4px 0 var(--dye)}.dye.mark{box-shadow:inset 0 -.85rem 0 color-mix(in srgb,var(--dye) 85%,transparent)}
+#app:not([data-view=chapter]) #tools [data-edit]{opacity:.35;pointer-events:none}
+.brushing .ProseMirror{cursor:copy}
+#pop,#bubble,#slash{position:fixed;margin:0;inset:auto;border:1px solid var(--line);background:var(--panel);color:var(--ui-ink);border-radius:5px;padding:.5rem;z-index:15;box-shadow:0 6px 18px #0003}
+#bubble{display:flex;padding:.25rem;gap:.1rem;flex-wrap:wrap;max-width:96vw}#bubble button{border-color:transparent;padding:.15rem .55rem;min-width:1.9rem}#bubble [aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:.35rem;margin-bottom:.5rem}.swatches button{width:2rem;height:2rem;padding:0}
+.pick{display:flex;align-items:center;gap:.4rem}.pick input{width:2.6rem;height:1.9rem;padding:2px}
+.chars{display:grid;grid-template-columns:repeat(10,1fr);gap:.1rem;max-width:360px}.chars button{border:0;padding:.2rem;min-width:2rem}
+.menu{display:grid;min-width:240px;max-height:300px;overflow-y:auto}.menu button{border:0;display:flex;justify-content:space-between;gap:1.4rem;text-align:left;padding:.35rem .6rem}.menu span{font-size:.85rem}.menu [aria-selected=true]{background:var(--accent);color:var(--on-accent)}
+.memo-box{width:280px;display:grid;gap:.5rem}
+.parts{display:grid;gap:.15rem}.parts .part{text-align:left;border:0;padding:.35rem .55rem .35rem 2.15rem}.parts .on{background:var(--panel);font-weight:700}.parts .none{font-size:.88rem;opacity:.85}.parts .none::before{content:"+";margin:0 .45rem 0 -1.05rem}
+#front{margin-bottom:.15rem}#addChapter{margin:.4rem 0 .4rem 1.6rem}#back{margin-bottom:1.6rem}
+#app:not([data-view=chapter])[data-tab=write] #paneWrite{display:none}#app:not([data-view=chapter])[data-tab=write] #paneMatter{display:flex}
+#paneMatter h3{font-size:1rem}#paneMatter>button{align-self:flex-start}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem}.thumbs button{padding:0;aspect-ratio:10/7;overflow:hidden;border-width:2px}.thumbs img{width:100%;height:100%;object-fit:cover;background:#fcfcfa;display:block}.thumbs [aria-pressed=true]{border-color:var(--ui-ink)}
+.check{display:flex;gap:.45rem;align-items:center}.grow{flex:1;display:grid}
+#overflow{color:color-mix(in srgb,#c4574e 70%,var(--ui-ink))}
+
+
+.pane>.chips{display:grid;gap:.35rem}.pane>.thumbs{display:grid;gap:.35rem}.pane>.row{flex-direction:row}
+#chapters .go{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+#target q{display:block;margin-top:.3rem;opacity:.8;font-family:"Gowun Batang",serif;quotes:"“" "”"}
+#titleHint{position:absolute;z-index:2;left:70px;top:14px;font-size:.85rem;background:var(--accent);color:var(--on-accent)}
+.picbox{box-sizing:border-box;width:100%;aspect-ratio:10/7;display:flex;flex-direction:column;gap:5px;padding:8px;border:1.5px dashed color-mix(in srgb,var(--ink) 45%,transparent);background:color-mix(in srgb,var(--accent) 6%,var(--paper));color:var(--ink);font:13px/1.45 "Gowun Dodum",sans-serif;white-space:normal;text-indent:0;text-align:left;overflow:hidden}
+.picbox .row{display:flex;flex-wrap:nowrap;gap:4px;margin:0;align-items:center}.picbox :is(button,select){font-size:12.5px;padding:3px 7px;min-height:0;white-space:nowrap;color:var(--ink);border-color:color-mix(in srgb,var(--ink) 35%,transparent);background:var(--paper);min-width:0}.picbox .main{background:var(--accent);color:var(--on-accent);flex:1}.picbox textarea{flex:1;min-height:0;resize:none;font-size:13px;padding:5px 7px;color:var(--ink);background:var(--paper);border-color:color-mix(in srgb,var(--ink) 35%,transparent)}.page .picbox p{margin:0;text-align:left;text-indent:0}.picbox .err{max-height:4.4em;overflow:auto;color:#a83232}.picbox .busy{flex:1}
+.sketch[data-size=small] .picbox{padding:5px;gap:3px}.sketch[data-size=small] .picbox :is(button,select){font-size:11px;padding:2px 4px}
+.sketch.sel .picbox{border-style:solid;border-color:var(--accent)}.keysay{font-size:.9rem}.steps{padding-left:1.4em;line-height:1.9}dialog>input[type=password]{width:100%;margin:.4rem 0 .8rem}
+
+/* 그림 옮기기와 크기 바꾸기 */
+.sketch{user-select:none;-webkit-user-select:none}.sketch canvas{cursor:move}
+.sk-move{position:absolute;inset:0;pointer-events:none;opacity:0;font:12px/20px "Gowun Dodum",sans-serif;text-indent:0;white-space:nowrap}.sketch:hover>.sk-move,.sel>.sk-move,.moving>.sk-move,.picbox+.sk-move{opacity:1}
+.sk-move>*{position:absolute;pointer-events:auto;touch-action:none}
+.sk-grip{top:-11px;left:50%;transform:translateX(-50%);padding:0 12px;height:20px;border-radius:10px;background:var(--accent);color:var(--on-accent);cursor:move}
+.sk-h{width:26px;height:26px}.sk-h::after{content:"";position:absolute;inset:7px;background:var(--paper);border:2px solid var(--accent);border-radius:50%}
+.nw{left:-13px;top:-13px;cursor:nwse-resize}.ne{right:-13px;top:-13px;cursor:nesw-resize}.sw{left:-13px;bottom:-13px;cursor:nesw-resize}.se{right:-13px;bottom:-13px;cursor:nwse-resize}
+.sketch figcaption:not(:empty)~.sk-move{bottom:auto;height:auto;aspect-ratio:10/7}
+.moving{z-index:6;opacity:.85}.moving .sk-tools{display:none!important}.moving[data-say]::after{content:attr(data-say);position:absolute;right:8px;top:8px;background:#17211f;color:#f1f4f3;font:13px/1.6 "Gowun Dodum",sans-serif;padding:0 8px;border-radius:3px}
+.sel canvas,.moving{touch-action:none}.page:has(.moving){z-index:3}.page:has(.picbox){overflow:visible}
+.guide{position:fixed;width:0;border-left:1.5px dashed var(--accent);z-index:14;pointer-events:none}
+.sketch .sk-tools{top:calc(100% + 14px)}
+#folder{align-self:flex-start;font-size:.8rem;padding:.1rem .5rem;margin:-.9rem 0 1rem;text-align:left}
+.ready{position:fixed;z-index:21;left:50%;bottom:calc(5rem + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:.5rem;align-items:center;background:var(--panel);border:1px solid var(--line);box-shadow:0 6px 18px #0004;border-radius:6px;padding:.6rem .8rem;width:max-content;max-width:94vw}
+#tabbar,#picbar{display:none}
+/* 휴대폰: 위에 도구, 가운데 원고, 아래에 창 하나와 단추. 서로 겹치지 않게 자리를 나눕니다. */
+[data-phone=on]#app{position:fixed;left:0;right:0;top:var(--vt,0);height:var(--vh,100dvh);flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);background:var(--panel)}
+[data-phone=on] #body{flex-direction:column!important;background:var(--desk)}
+[data-phone=on] #tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:.35rem .5rem}[data-phone=on] #tools .group{flex:none}[data-phone=on] :is(#grip,[data-pane]){display:none}[data-phone=on] #tools button{min-height:2.4rem;min-width:2.3rem}[data-phone=on] #tools select{height:2.4rem;font-size:16px}
+[data-phone=on] #stage{min-height:0}[data-phone=on] #desk{overflow-x:hidden;padding:0 0 1.2rem;overscroll-behavior:contain}[data-phone=on] #desk>*{flex:none}[data-phone=on] #paper,[data-phone=on] #matter{transform-origin:50% 0;flex:none}[data-phone=on][data-view]:not([data-view=chapter]) #desk{padding-top:.8rem}
+[data-phone=on] #addPage{margin-top:.9rem}
+[data-phone=on] :is(#toc,#ai){width:100%;height:54%;order:2;border-top:1px solid var(--line);padding:.9rem 1rem 1.2rem;overscroll-behavior:contain}[data-phone=on] #tabs{display:none}[data-phone=on] #sheet{max-width:280px;margin-top:1rem}[data-phone=on] #chapters .del{opacity:.85}[data-phone=on] #chapters .go,[data-phone=on] .part{padding-block:.55rem}
+[data-phone=on] #status{padding:.1rem .9rem;font-size:.8rem}[data-phone=on] #status :is(label,#zoomFit){display:none}[data-phone=on]:is([data-ai=on],[data-toc=left],[data-toc=right]) #status{display:none}
+[data-phone=on] #tabbar{display:flex;flex:none;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}#tabbar button{flex:1;border:0;border-radius:0;min-height:3rem;border-top:3px solid transparent}#tabbar [aria-selected=true]{border-top-color:var(--accent);font-weight:700}
+[data-phone=on] #picbar{display:block}#pageSong p{line-height:1.6}#picbar .sk-tools{display:flex;position:static;width:100%;max-width:none;flex-wrap:nowrap;overflow-x:auto;border-width:1px 0 0;padding:.45rem .6rem}#picbar .sk-tools>*{flex:none;min-height:2.3rem;font-size:16px}#picbar .sk-tools input{flex:none;width:11rem}
+[data-phone=on] .sk-h{width:44px;height:44px}[data-phone=on] .sk-h::after{inset:13px}[data-phone=on] .nw{left:-22px;top:-22px}[data-phone=on] .ne{right:-22px;top:-22px}[data-phone=on] .sw{left:-22px;bottom:-22px}[data-phone=on] .se{right:-22px;bottom:-22px}[data-phone=on] .sk-grip{height:32px;line-height:32px;top:-16px;border-radius:16px;font-size:16px;padding:0 20px}
+[data-phone=on] .sketch:hover:not(.sel):not(.moving)>.sk-move:not(.picbox+.sk-move){opacity:0}.sketch:not(.sel):not(.moving):not(:hover)>canvas~.sk-move>*{pointer-events:none}[data-phone=on] .sketch:not(.sel):not(.moving)>canvas~.sk-move>*{pointer-events:none}
+.picbox .tap{flex:1;display:grid;place-content:center;gap:4px;text-align:center;white-space:normal;border:0;background:none;font-size:19px}.picbox .tap b{font-size:22px}
+.boxform{display:grid;gap:.8rem;margin-top:1rem}.boxform textarea{min-height:7rem}.boxform .main{flex:1 1 100%;min-height:2.8rem}
+[data-phone=on][data-land=on] #body{flex-direction:row!important}[data-phone=on][data-land=on] :is(#toc,#ai){width:44%;height:100%;border-top:0;border-left:1px solid var(--line)}[data-phone=on][data-land=on] #tabbar button{min-height:2.2rem}
+[data-kb=on] :is(#tabbar,#status,#picbar:not(:focus-within)){display:none!important}[data-kb=on]:has(#stage :focus) :is(#toc,#ai){display:none}[data-kb=on]:has(:is(#toc,#ai) :focus) #stage{display:none}[data-kb=on]:has(:is(#toc,#ai) :focus) :is(#toc,#ai){height:100%}
+@media(max-width:760px),(pointer:coarse) and (max-height:520px){input:not([type=range],[type=color],[type=checkbox]),textarea:not(#chapterTitle,#bookTitle),dialog select{font-size:16px!important}dialog{max-height:calc(var(--vh,100dvh) - 24px);width:calc(100vw - 20px);padding:1rem 1.1rem 1.3rem}dialog button{min-height:2.4rem}.exports li{grid-template-columns:1fr;gap:.3rem}.books li{flex-wrap:wrap}.fields{gap:.9rem}#toast{bottom:calc(4.6rem + env(safe-area-inset-bottom));width:max-content}.chars{grid-template-columns:repeat(8,1fr)}.r-now{min-width:0}.r-bar{gap:.5rem .6rem}.r-bar button{min-height:2.5rem}.r-book{padding:12px 12px 4px}}
+.picbox{container-type:inline-size}
+@container (max-width:250px){.picbox .row>*{font-size:11px!important;padding:2px 3px!important}.picbox .row:first-child select{width:4.6em}}
+@container (max-width:180px){.picbox .row:first-child,.picbox .row>:not(.main){display:none!important}}
+.looks{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}.look{padding:.55rem .6rem .4rem;display:grid;gap:.4rem;text-align:left;border-width:2px}.look i{height:1.9rem;border-radius:2px;display:block}.look span{font-size:.88rem}.look[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:2px}.look:hover{filter:brightness(1.05)}
+dialog .seg{margin-top:.8rem}

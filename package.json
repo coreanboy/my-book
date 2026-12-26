@@ -1,0 +1,35 @@
+{
+  "name": "my-book",
+  "version": "1.0.0",
+  "description": "그림이 그려지고 음악이 흐르는 책 집필 앱",
+  "scripts": {
+    "test": "node test/app.test.mjs && node test/word.test.mjs && node test/ai.test.mjs && node test/move.test.mjs",
+    "build": "node build.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "@fontsource/gowun-batang": "^6.0.0",
+    "@fontsource/gowun-dodum": "^6.0.0",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-subscript": "^3.35.3",
+    "@tiptap/extension-superscript": "^3.35.3",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/extension-text-align": "^3.35.3",
+    "@tiptap/extension-text-style": "^3.35.3",
+    "@tiptap/extension-typography": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "diff": "^10.0.1",
+    "docx": "^9.21.0",
+    "fflate": "^0.8.4",
+    "mammoth": "^1.13.1",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
+  },
+  "type": "module",
+  "private": true
+}

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Book</title>
+<!--CSS-->
+</head>
+<body>
+<div id="app">
+  <div id="tools" role="toolbar" aria-label="편집 도구"></div>
+  <div id="body">
+    <nav id="toc" aria-label="목차">
+      <textarea id="bookTitle" rows="1" aria-label="책 제목" placeholder="책 제목" spellcheck="false"></textarea>
+      <p id="saved" role="status"></p>
+      <button id="folder" hidden></button>
+      <div id="front" class="parts"></div>
+      <ol id="chapters"></ol>
+      <button id="addChapter">장 추가</button>
+      <div id="back" class="parts"></div>
+      <div id="sheet">
+        <canvas id="grid" width="440" height="230" aria-hidden="true"></canvas>
+        <p id="count"></p>
+        <label id="goalRow">목표 <input id="goal" type="number" min="0" step="10" inputmode="numeric"> 매</label>
+        <div id="goalBar"><i></i></div>
+      </div>
+    </nav>
+    <main id="stage">
+      <div id="desk">
+        <div id="paper">
+          <textarea id="chapterTitle" rows="1" aria-label="장 제목" placeholder="장 제목" spellcheck="false"></textarea>
+          <button id="titleHint" hidden>본문을 제목 칸에 쓰셨나요? 눌러서 본문으로 옮기기</button>
+          <div id="editor"></div>
+        </div>
+        <div id="matter" hidden></div>
+        <button id="addPage">다음 쪽 추가</button>
+      </div>
+      <div id="picbar"></div>
+      <footer id="status"><span id="where"></span><span id="picked"></span><label>배율 <input id="zoom" type="range" min="50" max="200" step="10" aria-label="배율"></label><button id="zoomFit" title="100%로 되돌리기"></button></footer>
+    </main>
+    <aside id="ai" aria-label="글, 그림, 음악 작업실">
+      <div id="tabs" role="tablist"></div>
+      <div id="paneWrite" class="pane">
+      <p id="target"></p>
+      <div id="quick"></div>
+      <form id="ask">
+        <textarea id="cmd" rows="3" aria-label="AI에게 할 말" placeholder="예: 비 오는 밤의 분위기를 더 살려 줘"></textarea>
+        <div class="row">
+          <button name="mode" value="edit">이 글 고치기</button>
+          <button name="mode" value="write">새 글 쓰기</button>
+        </div>
+      </form>
+      <details id="memoBox"><summary>AI가 참고할 책 정보</summary>
+        <textarea id="memo" rows="7" aria-label="AI가 참고할 책 정보" placeholder="줄거리, 등장인물, 말투, 시대 배경"></textarea>
+      </details>
+      <div id="jobs" aria-live="polite"></div>
+      </div>
+      <div id="paneMatter" class="pane"></div>
+      <div id="paneDraw" class="pane"></div>
+      <div id="paneSong" class="pane"></div>
+    </aside>
+  </div>
+  <div id="tabbar" role="tablist" aria-label="화면 고르기"></div>
+</div>
+<div id="reader"></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<!--JS-->
+</body>
+</html>
