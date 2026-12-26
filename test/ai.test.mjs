@@ -70,6 +70,9 @@ await step('PC의 QR을 아이폰에서 찍어 키를 옮긴다', async () => {
   await m.setInputFiles('dialog input[type=file]', { name: 'a.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(pic, 'base64') }); await say('연결되었습니다'); assert.equal(await m.evaluate(() => JSON.parse(localStorage['my-book:settings']).key), KEY); await m.locator('.keysay').scrollIntoViewIfNeeded(); if (SHOTS) await m.screenshot({ path: join(SHOTS, 'q2.png') });
   const check = () => m.click('dialog button:text-is("연결 확인")');
   answer = { status: 429, json: { error: { message: 'quota' } } }; await check(); await say('키는 맞습니다.*한도'); answer = { status: 403, json: { error: { message: 'x', details: [{ reason: 'API_KEY_IP_ADDRESS_BLOCKED' }] } } }; await check(); await say('IP');
+  // 아이폰에서 첫 요청이 'Load failed'로 끊겨도 다시 보내 연결하고, 끝내 안 되면 까닭을 말합니다.
+  answer = null; const sent = []; let cut = n => n === 1; await c2.unroute('https://generativelanguage.googleapis.com/**'); await c2.route('https://generativelanguage.googleapis.com/**', r => { const q = r.request(); if (q.method() !== 'POST') return r.abort(); sent.push([new URL(q.url()).searchParams.get('key'), q.headers()['content-type'], q.headers()['x-goog-api-key']]); return cut(sent.length) ? r.abort() : r.fulfill({ json: { candidates: [{ content: { parts: [{ text: '네' }] } }] } }); });
+  await check(); await say('연결되었습니다'); assert.deepEqual(sent, [[null, 'application/json', KEY], [KEY, 'text/plain', undefined]]); cut = () => true; await check(); await say('미리보기로 열려'); assert.equal(sent.length, 5);
   await m.fill('dialog input.key', 'AQ.A…x9Zt'); await check(); await say('가려진 키'); await m.setInputFiles('dialog input[type=file]', { name: 'b.png', mimeType: 'image/png', buffer: await m.screenshot() }); await say('QR을 찾지 못했습니다'); await c2.close();
 });
 await b.close();

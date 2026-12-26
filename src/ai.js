@@ -18,7 +18,7 @@ async function request(opt, body) {
   throw last;
 }
 // 연결되면 빈 글을, 키는 맞지만 지금 쓸 수 없으면 그 까닭을 돌려줍니다. 키가 틀렸으면 오류를 냅니다.
-export async function testKey(key) { try { await request({ key, model: MODELS[0][0] }, { contents: [{ role: 'user', parts: [{ text: '"네"라고만 답하세요.' }] }] }); return ''; } catch (e) { if (e.keyOk) return e.message; throw e; } }
+export async function testKey(key) { try { await request({ key, model: MODELS[0][0], test: true }, { contents: [{ role: 'user', parts: [{ text: '"네"라고만 답하세요.' }] }] }); return ''; } catch (e) { if (e.keyOk) return e.message; throw e; } }
 const again = (t, more) => Object.assign(new Error(t), { next: true, ...more });
 // Google이 키를 거절한 까닭. PC에서 되는 키가 다른 기기에서 막히는 경우를 가려냅니다.
 const BLOCKED = {
@@ -27,17 +27,29 @@ const BLOCKED = {
   API_KEY_SERVICE_BLOCKED: '이 키는 Gemini API를 쓸 수 없게 제한되어 있습니다. Google AI Studio에서 새 키를 만드세요.',
   SERVICE_DISABLED: '이 키의 프로젝트에 Gemini API가 켜져 있지 않습니다. Google AI Studio에서 새 키를 만드세요.',
 };
-async function send({ key, model, signal }, body) {
-  let res;
-  try {
-    res = await fetch(`${URL_}${model}:generateContent`, {
-      method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify(body),
-    });
-  } catch (e) {
-    if (e.name === 'AbortError') throw e;
-    throw new Error(navigator.onLine === false ? '인터넷에 연결되어 있지 않습니다. 연결한 뒤 다시 시도하세요.' : 'Google AI 서비스에 닿지 못했습니다. 키의 문제는 아닙니다. 광고 차단 앱이나 VPN을 잠시 끄거나, Wi-Fi와 데이터를 바꿔 다시 시도하세요.');
+// 아이폰의 Safari는 다른 앱에 다녀온 직후의 요청이나, 본 요청에 앞서 보내는 확인 요청(CORS preflight)에서 가끔 이유 없이 실패합니다.
+// 그래서 잠시 쉬었다가 확인 요청이 필요 없는 모양으로 다시 보내고, 한 번 더 처음 모양으로 보냅니다.
+const pause = ms => new Promise(r => setTimeout(r, ms));
+async function reach({ key, model, signal, test }, body) {
+  const url = `${URL_}${model}:generateContent`, text = JSON.stringify(body), began = Date.now(), dear = !MODELS.some(m => m[0] === model); let last;
+  const forms = [() => [url, { 'content-type': 'application/json', 'x-goog-api-key': key }], () => [`${url}?key=${encodeURIComponent(key)}`, { 'content-type': 'text/plain' }]];
+  for (const [i, wait] of [[0, 0], [1, 700], [0, 1800]]) {
+    if (wait) await pause(wait); signal?.throwIfAborted();
+    const [u, headers] = forms[i]();
+    try { return await fetch(u, { method: 'POST', signal: test ? AbortSignal.timeout(15000) : signal, headers, body: text, referrerPolicy: 'strict-origin-when-cross-origin' }); }
+    catch (e) { if (e.name === 'AbortError') throw e; last = e; if (dear && Date.now() - began > 6000) break; } // 값이 드는 그림과 음악은 이미 만들어졌을 수 있어 되풀이하지 않습니다.
   }
+  throw Object.assign(new Error(await whyUnreached(last)), { unreached: true });
+}
+async function whyUnreached(e) {
+  const code = ` [${String(e?.message || e).slice(0, 60)}]`, touch = navigator.maxTouchPoints > 0;
+  if (navigator.onLine === false) return '인터넷에 연결되어 있지 않습니다. 연결한 뒤 다시 시도하세요.';
+  if (touch && (!/^http/.test(location.protocol) || window.top !== window)) return `지금은 파일 미리보기로 열려 있어 AI에 연결할 수 없습니다. Safari에서 https://coreanboy.github.io/my-book/ 를 열어 쓰세요.${code}`;
+  const ok = await fetch('https://generativelanguage.googleapis.com/', { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(8000) }).then(() => true, () => false);
+  return ok ? `Google에는 닿았지만 답을 받지 못했습니다. 키의 문제는 아닙니다. 앱을 완전히 닫았다가 다시 열어 시도하세요.${code}` : `이 기기에서 Google AI 서비스로 가는 길이 막혀 있습니다. 키의 문제는 아닙니다. 광고 차단 앱이나 VPN을 끄거나, Wi-Fi와 데이터를 바꿔 다시 시도하세요.${code}`;
+}
+async function send(opt, body) {
+  const res = await reach(opt, body);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const m = data.error?.message || '';
